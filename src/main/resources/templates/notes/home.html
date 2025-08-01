@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <script>
+      (function () {
+        const theme = localStorage.getItem("theme");
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+          document.write("<style>body{visibility:hidden}</style>");
+        }
+      })();
+    </script>
+
+    <meta charset="UTF-8" />
+    <title>Scribbly Homepage</title>
+    <script src="/js/theme.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      .container {
+        max-inline-size: 70rem;
+        margin: 0 auto;
+      }
+      :root {
+        --bg-light: #fffdfa;
+        --card-light: #fff4e6;
+        --text-light: #2d2d2d;
+        --accent-light: #eac9d8;
+
+        --bg-dark: #121212;
+        --card-dark: #1e1e1e;
+        --text-dark: #f5f5f5;
+        --accent-dark: #303030;
+      }
+
+      body {
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 2rem 3rem;
+        transition: none;
+        background-color: var(--bg-light);
+        color: var(--text-light);
+      }
+
+      /* body.js-ready {
+        transition: all 0.3s ease;
+      } */
+
+      body.dark {
+        background-color: var(--bg-dark);
+        color: var(--text-dark);
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-inline-start: 0.6rem;
+        margin-inline-end: 0.5rem;
+      }
+
+      .header h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 0;
+      }
+
+      .settings-icon {
+        font-size: 1.3rem;
+        cursor: pointer;
+      }
+
+      .notes-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        margin-block-start: 1rem;
+        margin-block-end: 1rem;
+      }
+
+      .note-card {
+        padding: 1rem 2rem;
+        border-radius: 1.5rem;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        background-color: var(--card-light);
+        /* transition: background-color 0.3s ease, color 0.3s ease; */
+        block-size: 80%;
+      }
+
+      body.dark .note-card {
+        background-color: var(--card-dark);
+      }
+
+      .note-card:hover {
+        transform: scale(1.02);
+        transition-duration: 500ms;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .note-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+      }
+
+      .note-icons {
+        opacity: 0.8;
+      }
+
+      body.dark .note-icons {
+        opacity: 0.85;
+      }
+
+      .note-content {
+        font-size: 0.95rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .note-category {
+        font-size: 0.7rem;
+        color: #6c757d;
+        margin-block-end: 0.5rem;
+        font-weight: 500;
+        display: inline-block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .title-category {
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        justify-self: start;
+        flex-direction: row;
+        gap: 0.9rem;
+      }
+
+      .add-button {
+        position: fixed;
+        inset-block-end: 2rem;
+        inset-inline-end: 2rem;
+        border: none;
+        border-radius: 50%;
+        inline-size: 58px;
+        block-size: 58px;
+        font-size: 1.6rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        background-color: var(--accent-light);
+        color: var(--text-light);
+      }
+
+      body.dark .add-button {
+        background-color: var(--accent-dark);
+        color: var(--text-dark);
+      }
+
+      .title-category {
+        display: flex;
+        align-items: center;
+        white-space: nowrap;
+        justify-self: start;
+        flex-direction: row;
+        gap: 0.9rem;
+      }
+
+      .note-content.locked {
+        position: relative;
+        background: linear-gradient(
+          90deg,
+          #bf929241 25%,
+          #a2949441 50%,
+          #a8808041 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.2s ease-in-out 1;
+        color: transparent;
+        border-radius: 6px;
+        block-size: 3rem;
+        line-height: 1.4rem;
+        overflow: hidden;
+      }
+
+      body.dark .note-content.locked {
+        background: linear-gradient(
+          90deg,
+          #2c2c2c 25%,
+          #3c3c3c 50%,
+          #2c2c2c 75%
+        );
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: -200% 0;
+        }
+        100% {
+          background-position: 200% 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Notes</h1>
+        <div class="settings-icon" style="display: flex; gap: 0.7rem; padding-inline-end:1% ;">
+          <i
+            class="fa-solid fa-rectangle-list redirect-to-list"
+            title="All Notes List"
+          ></i>
+          <i class="fa-solid fa-gear settings" title="Settings"></i>
+        </div>
+      </div>
+
+      <div class="notes-container" th:if="${#lists.isEmpty(notes)}">
+        <div
+          class="flex justify-content-center"
+          style="
+            position: fixed;
+            inset-block-start: 50%;
+            inset-inline-start: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+          "
+        >
+          No notes available. Please add a
+          <span
+            style="text-decoration: underline; cursor: pointer"
+            class="new-note"
+            >new note</span
+          >.
+        </div>
+      </div>
+
+      <div class="notes-container">
+        <div th:each="note : ${notes}">
+        
+        <div class="note-card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 0.2rem;
+            "
+          >
+            <div class="title-category">
+              <div class="note-title" th:text="${note.title}">Title</div>
+              <div class="note-category" th:text="${note.category}">
+                Category
+              </div>
+            </div>
+            <div class="note-icons">
+              <i
+                class="fa-solid fa-lock"
+                th:classappend="${note.isLocked} ? ' locked' : ''"
+                th:attr="data-note-id=${note.id}"
+                style="margin-left: 0.5rem; cursor: pointer"
+              ></i>
+              <i
+                class="fa-solid fa-trash-can delete-note"
+                th:attr="data-note-id=${note.id}"
+                style="margin-left: 0.5rem; cursor: pointer"
+              ></i>
+            </div>
+          </div>
+          <a th:href="@{/notes/edit/{id}(id=${note.id})}" style="text-decoration: none; color: inherit;">
+          <div
+            class="note-content"
+            th:utext="${note.content}"
+            th:classappend="${note.isLocked} ? 'locked' : ''"
+          ></div>
+        </div>
+        </a>
+        </div>
+      </div>
+
+      <a th:href="@{/notes/add}">
+        <button class="add-button" title="Add a Note" type="button">+</button>
+      </a>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const deleteIcons = document.querySelectorAll(".delete-note");
+        const redirectList = document.querySelectorAll(".redirect-to-list");
+        const newNote = document.querySelectorAll(".new-note");
+        const settingsIcon = document.querySelectorAll(".settings");
+
+        settingsIcon.forEach((icon) => {
+          icon.addEventListener("click", function () {
+            window.location.href = "/user/settings";
+          });
+        });
+
+        redirectList.forEach((icon) => {
+          icon.addEventListener("click", function () {
+            window.location.href = "/notes/list";
+          });
+        });
+
+        newNote.forEach((note) => {
+          note.addEventListener("click", function () {
+            window.location.href = "/notes/add";
+          });
+        });
+
+        deleteIcons.forEach((icon) => {
+          icon.addEventListener("click", function () {
+            const noteId = this.getAttribute("data-note-id");
+            if (!noteId) {
+              console.error("Note ID not found on element.");
+              return;
+            }
+            const isConfirmed = confirm(
+              "Are you sure you want to delete this note?"
+            );
+            if (isConfirmed) {
+              window.location.href = `/notes/delete/${noteId}`;
+            }
+          });
+        });
+      });
+
+      const lockIcons = document.querySelectorAll(".fa-lock");
+      lockIcons.forEach((icon) => {
+        icon.addEventListener("click", async () => {
+          const card = icon.closest(".note-card");
+          const noteId = icon.getAttribute("data-note-id");
+          const content = card.querySelector(".note-content");
+
+          if (!icon.classList.contains("locked")) {
+            // Lock
+            const res = await fetch(`/notes/lock/${noteId}`, {
+              method: "POST",
+            });
+            if (res.ok) {
+              icon.classList.add("locked");
+              content.classList.add("locked");
+            }
+          } else {
+            // Unlock
+            const password = prompt("Enter your locker password:");
+            if (!password || password.trim().length === 0) return;
+
+            const res = await fetch(
+              `/notes/unlock/${noteId}?password=${password}`,
+              {
+                method: "POST",
+              }
+            );
+
+            if (res.ok) {
+              icon.classList.remove("locked");
+              content.classList.remove("locked");
+            } else {
+              alert("Incorrect password. Cannot unlock the Note.");
+            }
+          }
+        });
+      });
+    </script>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        if (localStorage.getItem("theme") === "dark") {
+          document.body.classList.add("dark");
+        }
+        document.body.style.visibility = "visible";
+        document.body.classList.add("js-ready");
+      });
+    </script>
+  </body>
+</html>
