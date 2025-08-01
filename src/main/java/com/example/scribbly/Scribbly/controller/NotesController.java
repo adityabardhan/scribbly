@@ -215,7 +215,9 @@ public class NotesController {
 
         for (Notes notes:listNotes){
             String content = Jsoup.parse(notes.getContent()).text();
-
+            if (Boolean.TRUE.equals(notes.getIsLocked())) {
+                content = "Cannot Display the Content, because this note has been locked by the user. To view it, first unlock and then export to pdf";
+            }
             document.add(new Paragraph("Title: " + notes.getTitle(),contentFont));
             document.add(new Paragraph("Category: " + notes.getCategory(),contentFont));
             document.add(new Paragraph("Content: " + content,contentFont));
